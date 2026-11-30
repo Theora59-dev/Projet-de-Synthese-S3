@@ -200,6 +200,32 @@ unsigned int list_heap_insert(struct heap_t *H, unsigned long key, void *data) {
 	return dictPosition;
 }
 
+list_node_t *list_extract_head(list_t *L) {
+	assert(L);
+
+	list_node_t *h = get_list_head(L);
+
+	if (!h) {
+		return NULL;
+	}
+
+	if (get_list_size(L) == 1) {
+		set_list_head(L, NULL);
+		set_list_tail(L, NULL);
+	} else {
+		list_node_t *s = h->successor;
+		set_list_head(L, s);
+
+		if (s) {
+			s->predecessor = NULL;
+		}
+	}
+
+	h->successor = NULL;
+
+	return h;
+}
+
 // N'oubliez pas à mettre à jour le dictionnaire, si besoin !
 struct heap_node_t *list_heap_extract_min(struct heap_t *H) {
 	assert(H);
@@ -210,14 +236,14 @@ struct heap_node_t *list_heap_extract_min(struct heap_t *H) {
 	assert(L);
 	assert(dict);
 
-	list_node_t *min = get_list_head(L);
+	list_node_t *min = list_extract_head(L);
 
 	assert(min);
 
-	unsigned long key = 0; // TO DO
-	void *data = get_list_node_data(min);
+	heap_node_t *node = min->data;
+	set_dyn_table_data(dict, get_heap_node_dict_position(node), NULL);
 
-	heap_node_t *node = new_heap_node(key, data);
+	decrease_dyn_table_used(dict);
 
 	return node;
 }
@@ -233,18 +259,31 @@ void list_heap_increase_priority(struct heap_t *H, unsigned int dict_position,
 
 int list_heap_is_empty(const void *H) {
 	assert(H);
-	assert(((heap_t *)H)->heap_is_empty);
 
-	return ((heap_t *)H)->heap_is_empty(H);
+	const heap_t *h = H;
+
+	assert(H);
+
+	list_t *L = h->heap;
+
+	return get_list_size(L) == 0;
 }
 
 void view_list_heap(const struct heap_t *H,
                     void (*viewHeapNode)(const void *)) {
-	// TO DO
+	list_t *L = H->heap;
+
+	view_list(L, viewHeapNode);
 }
 
 void delete_list_heap(struct heap_t *H, void (*freeHeapNode)(void *)) {
-	// TO DO
+	list_t *L = H->heap;
+
+	delete_list(L, freeHeapNode);
+
+	dyn_table_t *D = H->dict;
+
+	delete_dyn_table(D, free);
 }
 
 /**********************************************************************************
@@ -372,9 +411,7 @@ void tree_heap_increase_priority(struct heap_t *H, unsigned int dict_position,
 	// TO DO
 }
 
-int tree_heap_is_empty(const void *H) {
-	// TO DO
-}
+int tree_heap_is_empty(const void *H) { return tree_is_empty(H); }
 
 void view_tree_heap(const struct heap_t *H,
                     void (*viewHeapNode)(const void *)) {

@@ -139,9 +139,67 @@ void Dijkstra(graph G, const char *source_name, int heap_type) {
 }
 
 void view_solution(graph G, const char *source_name) {
-	// TO DO
+	assert(G);
+
+	printf("%u\n", get_dyn_table_used(G));
+	printf("%s\n", source_name);
+
+	// On parcours tout le graph
+	for (unsigned int i = 0; i < get_dyn_table_used(G); i++) {
+		vertex_t *v = get_dyn_table_data(G, i);
+		unsigned long d = get_vertex_total_distance(v);
+
+		printf("%s ", get_vertex_id(v));
+		if (d == INFINITY) {
+			printf("inf ");
+		} else {
+			printf("%lu ", d);
+		}
+
+		vertex_t *p = get_vertex_predecessor(v);
+		if (p == NULL) {
+			printf("NULL\n");
+		} else {
+			printf("%s\n", get_vertex_id(p));
+		}
+	}
 }
 
 void save_solution(const char *out_filename, graph G, const char *source_name) {
-	// TO DO
+	assert(G);
+	assert(out_filename);
+
+	FILE *file = fopen(out_filename, "w");
+	if (file == NULL) {
+		ShowMessage("algo:save_solution: cannot open output file", 1);
+	}
+
+	fprintf(file, "%u\n", get_dyn_table_used(G));
+	fprintf(file, "%s\n", source_name);
+
+	// On parcours tout le graph
+	for (unsigned int i = 0; i < get_dyn_table_used(G); i++) {
+		vertex_t *v = get_dyn_table_data(G, i);
+
+		/* La source figure déjà sur la ligne 2 : on ne la répète pas. */
+		if (strcmp(get_vertex_id(v), source_name) == 0) {
+			continue;
+		}
+
+		unsigned long d = get_vertex_total_distance(v);
+		fprintf(file, "%s ", get_vertex_id(v));
+		if (d == INFINITY) {
+			fprintf(file, "inf ");
+		} else {
+			fprintf(file, "%lu ", d);
+		}
+
+		vertex_t *p = get_vertex_predecessor(v);
+		if (p == NULL) {
+			fprintf(file, "NULL\n");
+		} else {
+			fprintf(file, "%s\n", get_vertex_id(p));
+		}
+	}
+	fclose(file);
 }
