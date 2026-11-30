@@ -147,7 +147,7 @@ unsigned int list_heap_insert(struct heap_t *H, unsigned long key, void *data) {
 	assert(data);
 
 	// 1. Récupérer la liste contenue dans le tas
-	list_t *L = (list_t *)H->heap;
+	list_t *L = get_heap(H);
 
 	// 2. Créer le nœud qui contient notre élément
 	heap_node_t *newNode = new_heap_node(key, data);
@@ -162,8 +162,7 @@ unsigned int list_heap_insert(struct heap_t *H, unsigned long key, void *data) {
 	list_node_t *current = get_list_head(L);
 
 	while (current != NULL) {
-		heap_node_t *currentHeapNode =
-		    (heap_node_t *)get_list_node_data(current);
+		heap_node_t *currentHeapNode = get_list_node_data(current);
 
 		if (get_heap_node_key(currentHeapNode) > key) {
 			break;
@@ -195,7 +194,7 @@ unsigned int list_heap_insert(struct heap_t *H, unsigned long key, void *data) {
 	}
 
 	// 6. Ajouter le nœud de liste au dictionnaire
-	dyn_table_insert(H->dict, insertedNode);
+	dyn_table_insert(get_heap_dictionary(H), insertedNode);
 
 	// 7. Renvoyer la position dans le dictionnaire
 	return dictPosition;
