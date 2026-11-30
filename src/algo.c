@@ -74,7 +74,7 @@ void Dijkstra(graph G, const char *source_name, int heap_type) {
 
 		/* La position renvoyée par l'insertion est mémorisée dans le
 		 * sommet : elle servira à modifier sa priorité (ligne 12). */
-		uint pos = list_heap_insert(H, d, v);
+		uint pos = H->heap_insert(H, d, v);
 		set_vertex_dict_position(v, pos);
 	}
 
