@@ -108,10 +108,10 @@ static void check_heap_consistency(heap_t *H) {
 		}
 	}
 
-	switch (H->heap_insert == dyn_table_heap_insert   ? 0
-	        : H->heap_insert == tree_heap_insert      ? 1
-	        : H->heap_insert == list_heap_insert      ? 2
-	                                                  : -1) {
+	switch (H->heap_insert == dyn_table_heap_insert ? 0
+	        : H->heap_insert == tree_heap_insert    ? 1
+	        : H->heap_insert == list_heap_insert    ? 2
+	                                                : -1) {
 	case 0: {
 		dyn_table_t *T = get_heap(H);
 		unsigned int used = get_dyn_table_used(T);
@@ -119,8 +119,8 @@ static void check_heap_consistency(heap_t *H) {
 
 		for (unsigned int i = 0; i < used; i++) {
 			heap_node_t *node = get_dyn_table_data(T, i);
-			int *slot = get_dyn_table_data(dict,
-			                               get_heap_node_dict_position(node));
+			int *slot =
+			    get_dyn_table_data(dict, get_heap_node_dict_position(node));
 			TEST_ASSERT(slot != NULL);
 			if (slot != NULL) {
 				TEST_ASSERT_EQ_INT(i, (unsigned int)*slot);
@@ -148,8 +148,8 @@ static void check_heap_consistency(heap_t *H) {
 			}
 
 			heap_node_t *node = get_tree_node_data(tree_node);
-			int *slot = get_dyn_table_data(dict,
-			                               get_heap_node_dict_position(node));
+			int *slot =
+			    get_dyn_table_data(dict, get_heap_node_dict_position(node));
 			TEST_ASSERT(slot != NULL);
 			if (slot != NULL) {
 				TEST_ASSERT_EQ_INT(i, (unsigned int)*slot);
@@ -175,8 +175,8 @@ static void check_heap_consistency(heap_t *H) {
 		int first = 1;
 		while (current != NULL) {
 			heap_node_t *node = get_list_node_data(current);
-			list_node_t *slot = get_dyn_table_data(
-			    dict, get_heap_node_dict_position(node));
+			list_node_t *slot =
+			    get_dyn_table_data(dict, get_heap_node_dict_position(node));
 			TEST_ASSERT_EQ_PTR(current, slot);
 
 			if (!first) {
@@ -190,7 +190,8 @@ static void check_heap_consistency(heap_t *H) {
 		break;
 	}
 	default:
-		fprintf(stderr, "Type de tas non reconnu dans check_heap_consistency\n");
+		fprintf(stderr,
+		        "Type de tas non reconnu dans check_heap_consistency\n");
 		TEST_ASSERT(0);
 		break;
 	}
@@ -263,8 +264,7 @@ static void test_new_heap(int type) {
 	case 1:
 		TEST_ASSERT(H->heap_insert == tree_heap_insert);
 		TEST_ASSERT(H->heap_extract_min == tree_heap_extract_min);
-		TEST_ASSERT(H->heap_increase_priority ==
-		            tree_heap_increase_priority);
+		TEST_ASSERT(H->heap_increase_priority == tree_heap_increase_priority);
 		TEST_ASSERT(H->heap_is_empty == tree_heap_is_empty);
 		TEST_ASSERT(H->view_heap == view_tree_heap);
 		TEST_ASSERT(H->delete_heap == delete_tree_heap);
@@ -272,8 +272,7 @@ static void test_new_heap(int type) {
 	case 2:
 		TEST_ASSERT(H->heap_insert == list_heap_insert);
 		TEST_ASSERT(H->heap_extract_min == list_heap_extract_min);
-		TEST_ASSERT(H->heap_increase_priority ==
-		            list_heap_increase_priority);
+		TEST_ASSERT(H->heap_increase_priority == list_heap_increase_priority);
 		TEST_ASSERT(H->heap_is_empty == list_heap_is_empty);
 		TEST_ASSERT(H->view_heap == view_list_heap);
 		TEST_ASSERT(H->delete_heap == delete_list_heap);
@@ -476,7 +475,6 @@ static void test_delete_heap(int type) {
 	H->delete_heap(H, counting_free_heap_node);
 	TEST_ASSERT_EQ_INT(0, freed_count);
 	free(H);
-
 }
 
 int main(void) {

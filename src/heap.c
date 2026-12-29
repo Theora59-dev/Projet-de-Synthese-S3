@@ -500,8 +500,8 @@ static void tree_heap_update_upwards(struct heap_t *H, unsigned int position,
 	unsigned int father_dict_position = get_heap_node_dict_position(father);
 	unsigned int current_position = (unsigned int)*(
 	    (int *)get_dyn_table_data(dict, current_dict_position));
-	unsigned int father_position = (unsigned int)*(
-	    (int *)get_dyn_table_data(dict, father_dict_position));
+	unsigned int father_position =
+	    (unsigned int)*((int *)get_dyn_table_data(dict, father_dict_position));
 
 	if (get_heap_node_key(current) >= get_heap_node_key(father)) {
 		return;
@@ -557,8 +557,8 @@ static void tree_heap_update_downwards(struct heap_t *H,
 	unsigned int child_dict_position = get_heap_node_dict_position(child);
 	unsigned int current_position = (unsigned int)*(
 	    (int *)get_dyn_table_data(dict, current_dict_position));
-	unsigned int child_position = (unsigned int)*(
-	    (int *)get_dyn_table_data(dict, child_dict_position));
+	unsigned int child_position =
+	    (unsigned int)*((int *)get_dyn_table_data(dict, child_dict_position));
 
 	tree_swap_nodes_data(node, best);
 	*(int *)get_dyn_table_data(dict, current_dict_position) =

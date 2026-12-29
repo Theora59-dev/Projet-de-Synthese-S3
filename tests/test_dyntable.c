@@ -56,8 +56,7 @@ static void check_dyn_table_values(const dyn_table_t *table,
                                    const int *expected, unsigned int count) {
 	TEST_ASSERT_EQ_INT(count, get_dyn_table_used(table));
 	for (unsigned int i = 0; i < count; i++) {
-		TEST_ASSERT_EQ_INT(expected[i],
-		                   *(int *)get_dyn_table_data(table, i));
+		TEST_ASSERT_EQ_INT(expected[i], *(int *)get_dyn_table_data(table, i));
 	}
 }
 
