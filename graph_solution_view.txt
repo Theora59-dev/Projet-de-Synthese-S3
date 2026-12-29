@@ -1,0 +1,7 @@
+5
+A
+A 0 NULL
+B 1 A
+C 3 B
+D 4 C
+E 7 D

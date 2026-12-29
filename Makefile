@@ -1,4 +1,3 @@
-
 # Makefile du projet de synthèse S3
 
 # Configuration
@@ -7,10 +6,10 @@
 CC       = gcc
 
 # FLAGS STANDARDS:
-CFLAGS   ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -g
+CFLAGS   ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Wno-unused-function  -Wno-unused-parameter
 
 # FLAGS À TESTER ABSOLUMENT POUR ÊTRE SÛR QUE TOUT COMPILE CHEZ LE PROF !
-# CFLAGS   ?= -std=c11 -Wall -Wextra -Wpedantic -Werror
+# CFLAGS   ?= -std=c11 -Wall -Wextra -Wpedantic -Werror -Wno-unused-function  -Wno-unused-parameter
 
 
 CPPFLAGS += -Iinclude

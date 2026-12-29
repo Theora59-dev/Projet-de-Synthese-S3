@@ -5,8 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "aliases.h"
 #include "algo.h"
+#include "aliases.h"
 #include "dyntable.h"
 #include "graph.h"
 #include "list.h"
@@ -32,17 +32,6 @@
 
 #define INFINITY_DISTANCE ULONG_MAX
 #define NO_DICT_POSITION UINT_MAX
-
-static const char *graph_fixture =
-    "5\n"
-    "A B C D E\n"
-    "6\n"
-    "A B 1\n"
-    "B C 2\n"
-    "A C 5\n"
-    "C D 1\n"
-    "D E 3\n"
-    "B E 10\n";
 
 static char *write_temporary_file(const char *content) {
 	char template[] = "/tmp/opencode/test_graph_XXXXXX";
@@ -71,6 +60,43 @@ static char *write_temporary_file(const char *content) {
 	}
 
 	return path;
+}
+
+static char *read_test_data(const char *path) {
+	FILE *file = fopen(path, "r");
+	if (file == NULL) {
+		perror(path);
+		exit(EXIT_FAILURE);
+	}
+
+	if (fseek(file, 0, SEEK_END) != 0) {
+		perror(path);
+		fclose(file);
+		exit(EXIT_FAILURE);
+	}
+	long length = ftell(file);
+	if (length < 0 || fseek(file, 0, SEEK_SET) != 0) {
+		perror(path);
+		fclose(file);
+		exit(EXIT_FAILURE);
+	}
+
+	char *content = malloc((size_t)length + 1);
+	if (content == NULL) {
+		perror("malloc");
+		fclose(file);
+		exit(EXIT_FAILURE);
+	}
+	size_t count = fread(content, 1, (size_t)length, file);
+	if (count != (size_t)length || ferror(file)) {
+		perror(path);
+		free(content);
+		fclose(file);
+		exit(EXIT_FAILURE);
+	}
+	content[count] = '\0';
+	fclose(file);
+	return content;
 }
 
 static vertex_t *find_vertex(graph G, const char *id) {
@@ -150,9 +176,8 @@ static void test_vertex_and_edge(void) {
 	edge_t incident = {.U = V, .V = &predecessor, .distance = 5};
 	vertex_add_incident_edge(V, &incident);
 	TEST_ASSERT_EQ_INT(1, get_list_size(get_vertex_incidence_list(V)));
-	TEST_ASSERT_EQ_PTR(&incident,
-	                   get_list_node_data(
-	                       get_list_head(get_vertex_incidence_list(V))));
+	TEST_ASSERT_EQ_PTR(&incident, get_list_node_data(get_list_head(
+	                                  get_vertex_incidence_list(V))));
 
 	test_capture_t capture = test_capture_begin();
 	view_vertex(V);
@@ -278,8 +303,7 @@ static void test_reset_graph(const char *path) {
 
 	for (unsigned int i = 0; i < get_dyn_table_used(G); i++) {
 		vertex_t *V = get_dyn_table_data(G, i);
-		TEST_ASSERT_EQ_INT(INFINITY_DISTANCE,
-		                   get_vertex_total_distance(V));
+		TEST_ASSERT_EQ_INT(INFINITY_DISTANCE, get_vertex_total_distance(V));
 		TEST_ASSERT_EQ_PTR(NULL, get_vertex_predecessor(V));
 		TEST_ASSERT_EQ_INT(NO_DICT_POSITION, get_vertex_dict_position(V));
 	}
@@ -340,14 +364,9 @@ static void test_solution_output(const char *path) {
 	view_solution(G, "A");
 	char *output = test_capture_end(&capture);
 
-	const char *expected_view = "5\n"
-	                             "A\n"
-	                             "A 0 NULL\n"
-	                             "B 1 A\n"
-	                             "C 3 B\n"
-	                             "D 4 C\n"
-	                             "E 7 D\n";
+	char *expected_view = read_test_data("graph_solution_view.txt");
 	TEST_ASSERT_STR_EQ(expected_view, output);
+	free(expected_view);
 	free(output);
 
 	char *output_path = write_temporary_file("");
@@ -365,13 +384,9 @@ static void test_solution_output(const char *path) {
 		size_t read_count = fread(buffer, 1, sizeof(buffer) - 1, file);
 		buffer[read_count] = '\0';
 
-		const char *expected_saved = "5\n"
-		                             "A\n"
-		                             "B 1 A\n"
-		                             "C 3 B\n"
-		                             "D 4 C\n"
-		                             "E 7 D\n";
+		char *expected_saved = read_test_data("graph_solution_saved.txt");
 		TEST_ASSERT_STR_EQ(expected_saved, buffer);
+		free(expected_saved);
 		fclose(file);
 	}
 
@@ -383,7 +398,7 @@ static void test_solution_output(const char *path) {
 int main(void) {
 	printf("=== Tests de graph.h et algo.h ===\n");
 
-	char *path = write_temporary_file(graph_fixture);
+	const char *path = "graph_test.txt";
 
 	test_vertex_and_edge();
 	test_read_graph(path);
@@ -391,9 +406,6 @@ int main(void) {
 	test_reset_graph(path);
 	test_dijkstra(path);
 	test_solution_output(path);
-
-	unlink(path);
-	free(path);
 
 	return test_summary("graph/algo");
 }
