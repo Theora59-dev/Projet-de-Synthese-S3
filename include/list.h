@@ -16,7 +16,15 @@ struct list_node_t {
 
 typedef struct list_node_t list_node_t;
 
-static struct list_node_t *new_list_node(void *data);
+/**
+ * Construit et initialise un nouveau nœud de liste contenant \p data.
+ * Cette primitive est aussi utilisée par d'autres modules (par exemple
+ * src/tree.c), elle ne peut donc pas avoir une liaison interne (static).
+ *
+ * @param[in] data
+ * @return le nouveau nœud créé
+ */
+struct list_node_t *new_list_node(void *data);
 
 /**
  * Restitue la donnée du nœud \p node.

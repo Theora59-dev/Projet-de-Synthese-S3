@@ -130,7 +130,9 @@ static void scale_up(struct dyn_table_t *table) {
  * @param table
  */
 static void scale_down(struct dyn_table_t *table) {
-	if (dyn_table_is_quasi_empty(table)) {
+	/* Un tableau de taille 1 ne peut pas être réduit davantage : size / 2
+	 * vaudrait 0, ce qui est interdit par set_dyn_table_size. */
+	if (table->size > 1 && dyn_table_is_quasi_empty(table)) {
 		set_dyn_table_size(table, table->size / 2);
 	}
 }

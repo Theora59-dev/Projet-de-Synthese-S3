@@ -22,7 +22,7 @@
  * @param[in] data
  * @return le nouveau nœud créé
  */
-static struct list_node_t *new_list_node(void *data) {
+struct list_node_t *new_list_node(void *data) {
 	assert(data);
 	list_node_t *instance = calloc(1, sizeof(list_node_t));
 	assert(instance != NULL);
