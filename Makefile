@@ -47,6 +47,9 @@ all: $(MAIN) $(EXPE)
 
 main: $(MAIN)
 expe: $(EXPE)
+	@test -n "$(in)" || { echo "Erreur : paramètre 'in' manquant"; exit 1; }
+	@test -n "$(source)" || { echo "Erreur : paramètre 'source' manquant"; exit 1; }
+	./$(EXPE) "$(in)" "$(source)"
 
 $(MAIN): $(BUILD_DIR)/main.o $(COMMON_OBJS)
 	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
@@ -97,7 +100,7 @@ help:
 	@echo "Cibles disponibles :"
 	@echo "  all       Compile main et expe"
 	@echo "  main      Compile uniquement main"
-	@echo "  expe      Compile uniquement expe"
+	@echo "  expe      Compile et exécute expe (in=... source=...)"
 	@echo "  test      Compile et exécute tous les tests"
 	@echo "  run       Exécute main avec ses paramètres"
 	@echo "  clean     Supprime le dossier build"
