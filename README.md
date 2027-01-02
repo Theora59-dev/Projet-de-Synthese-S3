@@ -1,5 +1,6 @@
 # Projet de synthèse semestre 3 / 2026-2027
 
+> Si vous voulez utiliser clang, vous pouvez supprimer le fichier `compile_commands.json` puis utiliser la commande suivante: `bear -- make` pour le regénérer.
 
 #### Pour lancer le projet vous pouvez utiliser les commande suivante (build inclus):
 ```bash
